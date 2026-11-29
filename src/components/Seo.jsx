@@ -49,16 +49,16 @@ export default function Seo({ title, description, path = "", image, jsonLd }) {
 // matches the static pages' heads).
 export const PAGE_SEO = {
   home: {
-    t: "ACE Group Projects in Noida & Greater Noida | ACE Group Sales",
-    d: "Explore ACE Group residential and commercial projects in Noida, Greater Noida and Yamuna Expressway. Enquire now for prices, floor plans and site visits. Call +91 87997 56026.",
+    t: "Ace Group Projects in Noida & Yamuna Expressway | Authorized Channel Partner",
+    d: "Explore Ace Group residential and commercial projects — ACE Parkway, Starlit, Golfshire, Terra, Verde, ACE 153 and more across Noida, the Yamuna Expressway and Greater Noida West. Prices on request. Call +91 87997 56026.",
   },
   projects: {
     t: "All Ace Group Projects — Noida, Yamuna Expressway & Gr. Noida West",
     d: "Browse all 23 Ace Group projects: 1–4 BHK residences, penthouses, plots and commercial spaces across Noida, Yamuna Expressway, Greater Noida West and Gurugram. Prices on request.",
   },
   about: {
-    t: "About Us | Real Estate Projects in Noida – ACE Group Sales",
-    d: "Learn about ACE Group Sales, your real estate channel partner for premium real estate projects in Noida. Explore residential and commercial properties with us.",
+    t: "About Ace Group | Noida Developer — Channel Partner",
+    d: "Ace Group is a Noida-based developer led by Ajay Chaudhary, building townships and commercial projects along the Noida & Yamuna Expressways. Learn about the portfolio and this channel-partner website.",
   },
   contact: {
     t: "Enquire — Ace Group Projects | Call +91 87997 56026",
