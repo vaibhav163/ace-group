@@ -56,6 +56,9 @@ export default function Footer() {
                   <Link to="/projects">All projects</Link>
                 </li>
                 <li>
+                  <Link to="/blogs">Blogs</Link>
+                </li>
+                <li>
                   <Link to="/about">About Ace Group</Link>
                 </li>
                 <li>

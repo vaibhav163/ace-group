@@ -6,6 +6,7 @@ import Header from "./components/Header.jsx";
 import { ToastProvider } from "./components/Toast.jsx";
 import { startPhotoSafety } from "./lib/photoSafety.js";
 import About from "./pages/About.jsx";
+import { BlogIndex, BlogPost } from "./pages/Blogs.jsx";
 import Contact from "./pages/Contact.jsx";
 import Home from "./pages/Home.jsx";
 import NotFound from "./pages/NotFound.jsx";
@@ -65,6 +66,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:slug" element={<ProjectDetail />} />
+            <Route path="/blogs" element={<BlogIndex />} />
+            <Route path="/blogs/:slug" element={<BlogPost />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/404" element={<NotFound />} />

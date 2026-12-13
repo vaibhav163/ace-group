@@ -18,6 +18,7 @@ function eligible(pathname) {
   if (pathname === "/") return true;
   if (/^\/projects\/[a-z0-9-]+$/.test(pathname)) return true;
   if (/^\/projects-in-[a-z-]+$/.test(pathname)) return true;
+  if (/^\/blogs(\/[a-z0-9-]+)?$/.test(pathname)) return true;
   return false;
 }
 
@@ -34,7 +35,7 @@ export default function LeadPopup() {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
 
-  const slugMatch = pathname.match(/^\/projects\/([a-z0-9-]+)$/);
+  const slugMatch = pathname.match(/^\/projects\/([a-z0-9-]+)$/) || (pathname.startsWith("/blogs/ace-arte") ? [null, "ace-arte"] : null);
   const urlProject = slugMatch ? projectBySlug(slugMatch[1]) : null;
   const sel = projectBySlug(project);
   const heroImg = (sel && sel.img) || (PROJECTS[0] && PROJECTS[0].img) || "";
