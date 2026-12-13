@@ -1,6 +1,6 @@
 import { SITE } from "../config.js";
 import { projectBySlug, waLink } from "../data/projects.js";
-import { consent, track } from "./tracking.js";
+import { track } from "./tracking.js";
 
 // Shared lead delivery — ported from the static site's submitLead().
 // Email endpoint when configured, otherwise the lead is handed to
@@ -26,7 +26,7 @@ export async function submitLead(payload, projectSlug, toast) {
       });
       if (!res.ok) throw new Error("send failed");
       track("form_submit", { project: projectSlug, method: "emailjs" });
-      if (typeof window.fbq === "function" && consent.marketing)
+      if (typeof window.fbq === "function")
         window.fbq("track", "Lead", { content_name: projectName });
       toast("Enquiry sent — our desk will call you back shortly.", "ok");
       return true;
@@ -39,7 +39,7 @@ export async function submitLead(payload, projectSlug, toast) {
       });
       if (!res.ok) throw new Error("send failed");
       track("form_submit", { project: projectSlug, method: "email" });
-      if (typeof window.fbq === "function" && consent.marketing)
+      if (typeof window.fbq === "function")
         window.fbq("track", "Lead", { content_name: projectName });
       toast("Enquiry sent — our desk will call you back shortly.", "ok");
       return true;
