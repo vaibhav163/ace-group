@@ -2,6 +2,178 @@
 // (/blogs/<slug>), sitemap entries are wired in App.jsx / public/sitemap.xml.
 export const BLOGS = [
 {
+  "slug": "ace-hanei-sector-12-greater-noida-west",
+  "title": "ACE Han’ei Sector 12, Greater Noida West | 3 & 4 BHK Buyer Guide",
+  "metaTitle": "ACE Han’ei Sector 12 Greater Noida West — 3 & 4 BHK, RERA, Price | Ace Group Blog",
+  "desc": "ACE Han’ei in Sector 12, Greater Noida West — 3 & 4 BHK homes with large decks and wrap-around balconies, RERA UPRERAPRJ677887/10/2024, declared completion 30 October 2028. Price on request.",
+  "date": "2026-12-17",
+  "read": "6 min read",
+  "cat": "Project Guide",
+  "img": "/assets/blog/ace-hanei-sector-12-greater-noida-west.webp",
+  "imgAlt": "ACE Han’ei Sector 12 Greater Noida West — residential towers at dusk (artistic impression)",
+  "projectSlug": "ace-hanei",
+  "crumb": "ACE Han’ei, Sector 12 Greater Noida West",
+  "ctaHeading": "Interested in ACE Han’ei, Sector 12 Greater Noida West?",
+  "ctaButton": "View ACE Han’ei & enquire",
+  "blocks": [
+    {
+      "t": "img",
+      "src": "/assets/blog/ace-hanei-sector-12-greater-noida-west.webp",
+      "alt": "ACE Han’ei Sector 12 Greater Noida West — residential towers at dusk (artistic impression)",
+      "caption": "ACE Han’ei, Sector 12, Greater Noida West — artistic impression."
+    },
+    {
+      "t": "p",
+      "x": "If you’re looking for <strong>luxury apartments in Greater Noida West</strong>, ACE Han’ei is one project you may come across in Sector 12. ACE Group lists 3 and 4 BHK homes, with large decks, wrap-around balconies and triple-height entrance lobbies among the design features. For a buyer, the interesting question is how those features translate into the home you’ll use every day. How much space is inside the apartment? Which rooms open onto the deck? And what will that particular home cost once you include the extra charges? <a href=\"https://acegroupindia.com/ace-hanei.php\" target=\"_blank\" rel=\"noopener\">ACE Group project information</a>."
+    },
+    {
+      "t": "h2",
+      "x": "ACE Han’ei at a glance"
+    },
+    {
+      "t": "table",
+      "rows": [
+        [
+          "Project detail",
+          "What buyers should know"
+        ],
+        [
+          "Location",
+          "Plot GH-05, Sector 12, Greater Noida West, Uttar Pradesh"
+        ],
+        [
+          "Brand and registered promoter",
+          "Marketed by ACE Group. The UP RERA record lists LA Buildtech Private Limited as the promoter."
+        ],
+        [
+          "Apartment configurations",
+          "3 and 4 BHK, as listed by the developer"
+        ],
+        [
+          "UP RERA registration",
+          "UPRERAPRJ677887/10/2024"
+        ],
+        [
+          "Declared completion date",
+          "30 October 2028, as recorded by UP RERA"
+        ],
+        [
+          "Current pricing",
+          "On request through ACE Group Sales"
+        ]
+      ]
+    },
+    {
+      "t": "p",
+      "x": "The project was registered in October 2024. If you’re working towards a move-in date, check the latest update for your tower and the handover commitment in the Agreement for Sale. The declared project completion date is a reference for that conversation. <a href=\"https://www.up-rera.in/ViewDocument?Param=554211188343.pdf\" target=\"_blank\" rel=\"noopener\">UP RERA registration certificate</a>. <a href=\"/projects/ace-hanei\">ACE Han’ei project page</a>."
+    },
+    {
+      "t": "h2",
+      "x": "Comparing 3 BHK and 4 BHK flats in Greater Noida West"
+    },
+    {
+      "t": "p",
+      "x": "If you’re looking at <strong>3 BHK flats in Greater Noida West</strong>, start with the room you think will work as both a study and a guest bedroom. Check whether a desk fits without blocking the wardrobe or door. Then look at how the dining area sits next to the kitchen. Those details tell you more about whether a layout will work for your family than the BHK label alone."
+    },
+    {
+      "t": "p",
+      "x": "For <strong>4 BHK flats in Greater Noida West</strong>, ask how the fourth room is positioned. A room close to the entrance might work well for someone who takes calls from home. If the room is for a parent, bathroom access and a short route to the living area may matter more. Compare the <strong>RERA carpet area</strong> of both layouts and ask for the balcony or deck area separately. That gives you a fairer basis for comparing the usable internal space."
+    },
+    {
+      "t": "p",
+      "x": "ACE Group highlights large decks and wrap-around balconies. On the floor plan, check which rooms open onto the outdoor space and how deep it is near the doors. A long balcony can feel quite different depending on whether it has a usable corner for seating or mainly runs along the outside of the bedrooms. Also ask which flooring, kitchen fittings, wardrobes and air-conditioning specifications apply to the apartment you’re considering. The developer lists Italian marble, modular kitchens, wardrobes and air-conditioning among its advertised specifications. <a href=\"https://acegroupindia.com/ace-hanei.php\" target=\"_blank\" rel=\"noopener\">ACE Group specifications</a>."
+    },
+    {
+      "t": "img",
+      "src": "/assets/blog/ace-hanei-wrap-around-deck.webp",
+      "alt": "ACE Han’ei wrap-around deck and living space at sunset (artistic impression)",
+      "caption": "Wrap-around deck and living space — artistic impression; actual unit layout and finishes will differ."
+    },
+    {
+      "t": "h2",
+      "x": "What amenities are listed at ACE Han’ei?"
+    },
+    {
+      "t": "p",
+      "x": "ACE Group lists a clubhouse, gym, yoga and Pilates spaces, a cycling track, banquet facilities, private dining, a bar and a café. If you expect to use the gym or cycling track regularly, check how far it is from your tower. If you’re considering a lower floor, see whether the unit faces a gathering space or an internal garden. Ask which facilities are covered by the current plans, when access is expected and whether any facilities carry a separate charge. <a href=\"https://acegroupindia.com/ace-hanei.php\" target=\"_blank\" rel=\"noopener\">ACE Group amenities</a>."
+    },
+    {
+      "t": "p",
+      "x": "The triple-height lobbies and high-speed lifts are also part of the developer’s presentation. During a visit, ask where the lift lobby, parking access and pedestrian entrance sit in relation to the tower you are shortlisting. Those are the parts of the building you’ll use even on a day when you never visit the clubhouse. <a href=\"https://acegroupindia.com/ace-hanei.php\" target=\"_blank\" rel=\"noopener\">ACE Group architecture highlights</a>."
+    },
+    {
+      "t": "img",
+      "src": "/assets/blog/ace-hanei-amenities-lifestyle.webp",
+      "alt": "ACE Han’ei clubhouse, wellness, gym, cycling track and private dining collage (artistic impression)",
+      "caption": "Clubhouse, wellness and cycling facilities — artistic impression."
+    },
+    {
+      "t": "h2",
+      "x": "Sector 12, Greater Noida West connectivity"
+    },
+    {
+      "t": "p",
+      "x": "When comparing <strong>flats in Sector 12, Greater Noida West</strong>, test a route you actually use. Try a weekday trip to your workplace in Noida or Ghaziabad, or a school run during the usual pickup window. Check how long it takes to reach the main road, where you would turn in to reach the site and what the last stretch looks like in the evening. If you use public transport, check existing services and the last-mile connection separately from proposed metro improvements. ACE Group’s location page provides a starting point for mapping those journeys. <a href=\"https://acegroupindia.com/ace-hanei.php\" target=\"_blank\" rel=\"noopener\">ACE Han’ei location information</a>."
+    },
+    {
+      "t": "p",
+      "x": "If you’re comparing several <strong>premium residential projects in Greater Noida West</strong>, take the same route measurements for each. A supermarket or clinic that looks close on the map may require a longer road journey than you expect. A quick stop during your visit will give you a better sense of how the neighbourhood fits your routine."
+    },
+    {
+      "t": "h2",
+      "x": "ACE Han’ei price, floor plans and payment plan"
+    },
+    {
+      "t": "p",
+      "x": "ACE Group Sales lists <strong>ACE Han’ei prices on request</strong> and offers the brochure and floor plans on enquiry. Ask for a dated, itemised cost sheet for the exact tower and unit. Check the base price and applicable taxes, parking, floor or location charges, and maintenance deposits. Then ask for the payment schedule so you know how much is due at booking and at each later milestone. Get the approved unit plan alongside the quote. It’s much easier to compare prices when you know they refer to the same configuration and area. <a href=\"/projects/ace-hanei\">Request the ACE Han’ei brochure, floor plans and price list</a>."
+    },
+    {
+      "t": "p",
+      "x": "If you’re comparing a home with a later handover to one in an established community, <strong>ACE Divino</strong> is another ACE development in Greater Noida West to look at. Compare the actual apartment layout, how soon you could move, and what facilities are available to residents. This can help you decide which questions to ask before shortlisting a unit at Han’ei. <a href=\"/projects/ace-divino\">ACE Divino</a>. <a href=\"/projects\">Explore all ACE Group projects</a>."
+    },
+    {
+      "t": "h2",
+      "x": "Frequently asked questions about ACE Han’ei"
+    },
+    {
+      "t": "h3",
+      "x": "Where is ACE Han’ei in Greater Noida West?"
+    },
+    {
+      "t": "p",
+      "x": "ACE Han’ei is at Plot GH-05, Sector 12, Greater Noida West, also known as Noida Extension. Use the full plot address when looking up the route for a site visit. <a href=\"https://www.up-rera.in/ViewDocument?Param=554211188343.pdf\" target=\"_blank\" rel=\"noopener\">UP RERA registration certificate</a>."
+    },
+    {
+      "t": "h3",
+      "x": "Is ACE Han’ei RERA registered, and what is the possession date?"
+    },
+    {
+      "t": "p",
+      "x": "The UP RERA registration number is <strong>UPRERAPRJ677887/10/2024</strong>. The certificate records <strong>30 October 2028</strong> as the declared completion date. Ask for the handover commitment for your specific apartment in the Agreement for Sale. <a href=\"https://www.up-rera.in/ViewDocument?Param=554211188343.pdf\" target=\"_blank\" rel=\"noopener\">UP RERA registration certificate</a>."
+    },
+    {
+      "t": "h3",
+      "x": "Is a 3 BHK or a 4 BHK at ACE Han’ei better for a family?"
+    },
+    {
+      "t": "p",
+      "x": "Start with how you will use each room. A 3 BHK may suit a household that can share a guest room and home office. A 4 BHK may suit one that needs both rooms available every day. Compare the approved layouts, carpet area and total cost of the available units."
+    },
+    {
+      "t": "h3",
+      "x": "How do I get the latest ACE Han’ei price or arrange a site visit?"
+    },
+    {
+      "t": "p",
+      "x": "Enquire through ACE Group Sales for current availability, a dated cost sheet and a visit slot. Share your preferred configuration so the team can identify the floor plan and price for a relevant unit. <a href=\"/projects/ace-hanei\">Request ACE Han’ei project details</a>."
+    },
+    {
+      "t": "p",
+      "x": "<em>Disclaimer: Ace Group Sales is an authorized channel partner, not the official ACE Group website. All project details, configurations, amenities, pricing and availability should be independently verified before purchase. Information may change over time. Buyers are advised to review the relevant legal documents and official UP RERA records.</em>"
+    }
+  ]
+},
+{
   "slug": "ace-divino-greater-noida-west",
   "title": "ACE Divino Greater Noida West: Discover Comfortable and Contemporary Residential Living",
   "metaTitle": "ACE Divino Greater Noida West — 2, 3 & 4 BHK, RERA, Location | Ace Group Blog",
