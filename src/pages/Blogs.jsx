@@ -148,7 +148,7 @@ export function BlogPost() {
         <span aria-hidden="true">›</span>
         <Link to="/blogs">Blogs</Link>
         <span aria-hidden="true">›</span>
-        <span aria-current="page">ACE Arte, Sector 150</span>
+        <span aria-current="page">{b.crumb || b.title}</span>
       </nav>
       <article className="blog-body">
         <p className="blog-meta">{b.cat} · {b.date} · {b.read}</p>
@@ -157,14 +157,14 @@ export function BlogPost() {
           <Block b={blk} key={i} />
         ))}
         <div className="blog-cta">
-          <h2>Interested in ACE Arte, Sector 150?</h2>
+          <h2>{b.ctaHeading || "Interested in this project?"}</h2>
           <p>
             Get the latest price list, floor plans, availability and site-visit assistance from the
             authorized channel partner desk. Prices are confirmed on enquiry.
           </p>
           <div className="hero-actions" style={{ marginTop: 16 }}>
             <Link className="btn" to={"/projects/" + b.projectSlug}>
-              View ACE Arte &amp; enquire
+              {b.ctaButton || "View project & enquire"}
             </Link>
             <a className="btn ghost" href={"tel:+" + SITE.phoneIntl}>
               ☎ Call {SITE.phoneDisplay}

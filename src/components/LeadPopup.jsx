@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { SITE } from "../config.js";
 import { PROJECTS, projectBySlug } from "../data/projects.js";
+import { blogBySlug } from "../data/blogs.js";
 import { submitLead, validName, validPhone } from "../lib/lead.js";
 import { useToast } from "./Toast.jsx";
 
@@ -35,7 +36,9 @@ export default function LeadPopup() {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
 
-  const slugMatch = pathname.match(/^\/projects\/([a-z0-9-]+)$/) || (pathname.startsWith("/blogs/ace-arte") ? [null, "ace-arte"] : null);
+  const blogMatch = pathname.match(/^\/blogs\/([a-z0-9-]+)$/);
+  const blogProject = blogMatch ? (blogBySlug(blogMatch[1]) || {}).projectSlug : null;
+  const slugMatch = pathname.match(/^\/projects\/([a-z0-9-]+)$/) || (blogProject ? [null, blogProject] : null);
   const urlProject = slugMatch ? projectBySlug(slugMatch[1]) : null;
   const sel = projectBySlug(project);
   const heroImg = (sel && sel.img) || (PROJECTS[0] && PROJECTS[0].img) || "";
