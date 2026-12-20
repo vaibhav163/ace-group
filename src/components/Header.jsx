@@ -33,11 +33,8 @@ export default function Header() {
     <header className="site-head ah-head">
       <div className="ah-wrap head-in">
         <Link className="brand ah-brand" to="/" aria-label="ACE Group Sales - home" onClick={close}>
-          <span className="ah-logo" aria-hidden="true">
-            <span className="ah-logo-a">a</span>
-            <span className="ah-logo-ace">ACE</span>
-          </span>
-          <span className="ah-brand-sub">Group Sales</span>
+          <img className="ah-logo-img" src="/assets/ace-group-logo.png" alt="ACE Group" width="239" height="90" />
+          <span className="ah-brand-sub">Group Sales · Authorized Channel Partner</span>
         </Link>
         <button className="nav-toggle ah-toggle" aria-expanded={String(open)} aria-controls="mainNav" onClick={() => setOpen((o) => !o)}>Menu</button>
         <nav className={"main-nav ah-nav" + (open ? " open" : "")} id="mainNav" aria-label="Main">

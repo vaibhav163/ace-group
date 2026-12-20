@@ -26,8 +26,8 @@ export default function Footer() {
           </div>
           <div className="ah-foot-grid">
             <div>
-              <span className="ah-logo" aria-hidden="true"><span className="ah-logo-a">a</span><span className="ah-logo-ace">ACE</span></span>
-              <span className="ah-brand-sub">Group Sales</span>
+              <img className="ah-logo-img ah-logo-foot" src="/assets/ace-group-logo.png" alt="ACE Group" width="239" height="90" loading="lazy" />
+              <span className="ah-brand-sub">Group Sales · Authorized Channel Partner</span>
               <p>Explore premium residential and commercial properties in Noida, Greater Noida and Yamuna Expressway with ACE Group Sales — authorized channel partner.</p>
               <div className="ah-social">
                 <a href={waLink("Hi, I'm interested in an Ace Group project.")} target="_blank" rel="noopener" aria-label="WhatsApp" data-track="whatsapp_click" onClick={() => track("whatsapp_click")}><Icon name="phone" size={18} /></a>
