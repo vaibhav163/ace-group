@@ -433,3 +433,15 @@ form.enquiry.ah-compact label span{font-size:0!important}
 form.enquiry.ah-compact input,form.enquiry.ah-compact select{color:#222!important}
 form.enquiry.ah-compact input::placeholder{color:#5a6270!important;opacity:1}
 form.enquiry.ah-compact input,form.enquiry.ah-compact select{font-size:1rem!important}
+
+/* Mobile fix 2026-12-20 (approved preview): project hero form full width
+   below text on tablet/mobile; home location card text wraps. Desktop unchanged. */
+@media (max-width: 1024px) {
+  .ah-p-hero-in { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .ah-p-hero-in { padding-left: 18px; padding-right: 18px; }
+  .ah-loc-body { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ah-loc-body h3 { white-space: normal; }
+  .ah-loc-body p { border-left: 0; padding-left: 0; }
+}
