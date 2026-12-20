@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import ProjectCard, { SkeletonCards } from "../components/ProjectCard.jsx";
 import Seo, { PAGE_SEO } from "../components/Seo.jsx";
 import { useToast } from "../components/Toast.jsx";
-import { PROJECTS, waLink } from "../data/projects.js";
+import { PROJECTS, sortProjects, waLink } from "../data/projects.js";
 import { track } from "../lib/tracking.js";
 
 const VALID_CORRIDORS = ["all", "noida-expressway", "yamuna-expressway", "greater-noida-west", "gurugram"];
@@ -20,11 +20,13 @@ const CORRIDOR_CHIPS = [
   ["gurugram", "Gurugram"],
 ];
 
-export default function Projects() {
+export default function Projects({ presetCorridor = "", heading = "" }) {
   const toast = useToast();
   const [searchParams] = useSearchParams();
-  const initialCorridor = searchParams.get("corridor");
-  const [type, setType] = useState("all");
+  const initialCorridor = presetCorridor || searchParams.get("corridor");
+  const [type, setType] = useState(searchParams.get("type") || "all");
+  const [bhk, setBhk] = useState(searchParams.get("bhk") || "all");
+  const [status, setStatus] = useState(searchParams.get("status") || "all");
   const [corridor, setCorridor] = useState(
     VALID_CORRIDORS.includes(initialCorridor) ? initialCorridor : "all"
   );
@@ -40,22 +42,27 @@ export default function Projects() {
 
   // Keep the corridor filter in sync if the URL query changes while mounted.
   useEffect(() => {
-    const c = searchParams.get("corridor");
+    const c = presetCorridor || searchParams.get("corridor");
     if (c && VALID_CORRIDORS.includes(c)) setCorridor(c);
-  }, [searchParams]);
+    setType(searchParams.get("type") || "all");
+    setBhk(searchParams.get("bhk") || "all");
+    setStatus(searchParams.get("status") || "all");
+  }, [searchParams, presetCorridor]);
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return PROJECTS.filter(
+    return sortProjects(PROJECTS).filter(
       (p) =>
         (type === "all" || p.type === type) &&
+        (bhk === "all" || new RegExp("(^|[^0-9])" + bhk + "(\\.5)?\\s*(BHK|&|,)", "i").test(p.config) || p.config.includes(bhk + " BHK")) &&
+        (status === "all" || (status === "new-launch" ? /new launch/i.test(p.status || "") : status === "delivered" ? /delivered|ready/i.test(p.status || "") : !(p.status || ""))) &&
         (corridor === "all" || p.corridor === corridor) &&
         (!needle ||
           (p.name + " " + p.location + " " + p.config + " " + p.corridorLabel + " " + p.type)
             .toLowerCase()
             .includes(needle))
     );
-  }, [type, corridor, q]);
+  }, [type, corridor, q, bhk, status]);
 
   function animateRender() {
     setLoading(true);
@@ -77,7 +84,9 @@ export default function Projects() {
   }
   function resetFilters() {
     setType("all");
-    setCorridor("all");
+    setBhk("all");
+    setStatus("all");
+    setCorridor(presetCorridor || "all");
     setQ("");
     if (searchRef.current) searchRef.current.value = "";
     animateRender();
@@ -95,9 +104,7 @@ export default function Projects() {
       <section className="block" style={{ paddingTop: 18 }} aria-labelledby="proj-h">
         <div className="sec-head">
           <div>
-            <h1 id="proj-h" style={{ fontSize: "clamp(2rem,4.5vw,3rem)" }}>
-              All Ace Group projects
-            </h1>
+            <h1 id="proj-h" className="ah-page-h1">{heading || "All Ace Group Projects"}</h1>
             <p>
               Filter by type or corridor, or search by name, sector or configuration. Prices are shared on
               request — call or WhatsApp for the current price list.
@@ -128,6 +135,14 @@ export default function Projects() {
             >
               {label}
             </button>
+          ))}
+        </div>
+        <div className="filters" role="group" aria-label="Filter by configuration and status">
+          {[["all", "All configurations"], ["2", "2 BHK"], ["3", "3 BHK"], ["4", "4 BHK"]].map(([v, label]) => (
+            <button key={v} className="chip" aria-pressed={String(bhk === v)} onClick={() => { setBhk(v); animateRender(); }}>{label}</button>
+          ))}
+          {[["all", "All status"], ["new-launch", "New Launch"], ["ongoing", "Ongoing"], ["delivered", "Delivered"]].map(([v, label]) => (
+            <button key={v} className="chip" aria-pressed={String(status === v)} onClick={() => { setStatus(v); animateRender(); }}>{label}</button>
           ))}
         </div>
         <div className="search-row">

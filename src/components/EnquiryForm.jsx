@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { SITE } from "../config.js";
-import { PROJECTS, projectBySlug } from "../data/projects.js";
+import { PROJECTS, projectBySlug, sortProjects } from "../data/projects.js";
 import { submitLead, validName, validPhone } from "../lib/lead.js";
 import { track } from "../lib/tracking.js";
 import { useToast } from "./Toast.jsx";
 
 // Full enquiry form — ported from the static site's #enquiryTpl + wireForm().
 // Used on Home, Contact and at the bottom of every project page.
-export default function EnquiryForm({ defaultProject = "", heading = "Request a callback" }) {
+export default function EnquiryForm({ defaultProject = "", heading = "Request a callback", intent = "", showEmail = false, buttonLabel = "Send enquiry", className = "", compact = false }) {
   const toast = useToast();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [project, setProject] = useState(defaultProject || PROJECTS[0].slug);
+  const sorted = sortProjects(PROJECTS);
+  const [project, setProject] = useState(defaultProject || sorted[0].slug);
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
@@ -31,7 +33,7 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
       name: name.trim(),
       phone: phone.trim(),
       project: projectName,
-      message: message.trim(),
+      message: [intent ? "Intent: " + intent + "." : "", email.trim() ? "Email: " + email.trim() + "." : "", message.trim()].filter(Boolean).join(" "),
       _subject: "New Ace Group enquiry — " + projectName,
       _template: "table",
     };
@@ -41,14 +43,15 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
       setName("");
       setPhone("");
       setMessage("");
-      setProject(defaultProject || PROJECTS[0].slug);
+      setProject(defaultProject || sorted[0].slug);
+      setEmail("");
       setErrors({});
     }
     setSending(false);
   }
 
   return (
-    <form className="enquiry" noValidate onSubmit={onSubmit}>
+    <form className={"enquiry " + className} noValidate onSubmit={onSubmit}>
       <h2 className="serif" style={{ fontSize: "1.45rem" }}>
         {heading}
       </h2>
@@ -58,7 +61,7 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
           type="text"
           name="name"
           autoComplete="name"
-          placeholder="e.g. Rohit Sharma"
+          placeholder={compact ? "Your Name *" : "e.g. Rohit Sharma"}
           value={name}
           aria-invalid={String(!!errors.name)}
           onChange={(e) => setName(e.target.value)}
@@ -76,7 +79,7 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
           name="phone"
           autoComplete="tel"
           inputMode="tel"
-          placeholder="10-digit mobile number"
+          placeholder={compact ? "Your Phone *" : "10-digit mobile number"}
           value={phone}
           aria-invalid={String(!!errors.phone)}
           onChange={(e) => setPhone(e.target.value)}
@@ -90,7 +93,7 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
       <label>
         Project of interest
         <select name="project" value={project} onChange={(e) => setProject(e.target.value)}>
-          {PROJECTS.map((p) => (
+          {sorted.map((p) => (
             <option key={p.slug} value={p.slug}>
               {p.name} — {p.location}
             </option>
@@ -98,7 +101,13 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
           <option value="general">General enquiry — help me choose</option>
         </select>
       </label>
-      <label>
+      {showEmail && (
+        <label>
+          Email address <span style={{ color: "var(--muted)", fontWeight: 500 }}>(optional)</span>
+          <input type="email" name="email" autoComplete="email" placeholder={compact ? "Your Email" : "you@example.com"} value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+      )}
+      {!compact && (<label>
         Message <span style={{ color: "var(--muted)", fontWeight: 500 }}>(optional)</span>
         <textarea
           name="message"
@@ -107,17 +116,17 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
-      </label>
+      </label>)}
       <button className="btn" type="submit" disabled={sending}>
-        {sending ? "Sending…" : "Send enquiry"}
+        {sending ? "Sending…" : buttonLabel}
       </button>
-      <p className="fineprint">
+      {!compact && (<p className="fineprint">
         Submitting sends your details to our channel-partner desk by email. Prefer talking? Call{" "}
         <a href={"tel:+" + SITE.phoneIntl} data-track="call_click" onClick={() => track("call_click")}>
           {SITE.phoneDisplay}
         </a>
         .
-      </p>
+      </p>)}
     </form>
   );
 }

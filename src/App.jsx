@@ -10,6 +10,7 @@ import { BlogIndex, BlogPost } from "./pages/Blogs.jsx";
 import Contact from "./pages/Contact.jsx";
 import Home from "./pages/Home.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Legal from "./pages/Legal.jsx";
 import ProjectDetail from "./pages/ProjectDetail.jsx";
 import Projects from "./pages/Projects.jsx";
 
@@ -70,6 +71,13 @@ export default function App() {
             <Route path="/blogs/:slug" element={<BlogPost />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/projects-in-noida" element={<Projects presetCorridor="noida-expressway" heading="ACE Group Projects in Noida" />} />
+            <Route path="/projects-in-greater-noida-west" element={<Projects presetCorridor="greater-noida-west" heading="ACE Group Projects in Greater Noida West" />} />
+            <Route path="/projects-in-yamuna-expressway" element={<Projects presetCorridor="yamuna-expressway" heading="ACE Group Projects on Yamuna Expressway" />} />
+            <Route path="/projects-in-gurugram" element={<Projects presetCorridor="gurugram" heading="ACE Group Projects in Gurugram" />} />
+            <Route path="/privacy" element={<Legal />} />
+            <Route path="/terms" element={<Legal />} />
+            <Route path="/disclaimer" element={<Legal />} />
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

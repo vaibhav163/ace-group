@@ -13,7 +13,8 @@ export const SITE = {
   },
   "gaId": "",
   "metaPixelId": "",
-  "heroImage": "/assets/img-001.webp",
+  "heroImage": "/images/home-new/hero.webp",
+  "email": "info@acegroupsales.com",
   "ogImage": "/assets/og-image.jpg"
 };
 export default SITE;

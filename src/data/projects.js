@@ -1376,3 +1376,16 @@ export const projectBySlug = (slug) => PROJECTS.find((p) => p.slug === slug);
 
 export const waLink = (text) =>
   "https://wa.me/" + "918799756026" + "?text=" + encodeURIComponent(text);
+
+// Order rule (user, 2026-12-20): New Launch first, then Ongoing,
+// then Under Construction, then Delivered — everywhere projects list.
+export function statusRank(p) {
+  const s = (p.status || "").toLowerCase();
+  if (s.includes("new launch") || s.includes("upcoming")) return 0;
+  if (s.includes("ongoing")) return 1;
+  if (s.includes("under construction")) return 2;
+  if (s.includes("delivered") || s.includes("ready")) return 3;
+  return 1; // blank status = ongoing/unknown, after new launch
+}
+export const sortProjects = (list) =>
+  [...list].sort((a, b) => statusRank(a) - statusRank(b) || a.name.localeCompare(b.name));

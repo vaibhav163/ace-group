@@ -1,688 +1,431 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import EnquiryForm from "../components/EnquiryForm.jsx";
-import ProjectCard from "../components/ProjectCard.jsx";
+import Icon from "../components/Icon.jsx";
 import Seo from "../components/Seo.jsx";
-import { useToast } from "../components/Toast.jsx";
 import { SITE } from "../config.js";
-import {
-  AMENITY_IMGS,
-  DETAILS,
-  LOCATION_POINTS,
-  PROJECTS,
-  projectBySlug,
-  waLink,
-} from "../data/projects.js";
-import { submitLead, validName, validPhone } from "../lib/lead.js";
+import { AMENITY_IMGS, DETAILS, LOCATION_POINTS, PROJECTS, projectBySlug, sortProjects } from "../data/projects.js";
+import { openLead } from "../lib/lead.js";
 import { track } from "../lib/tracking.js";
 import NotFound from "./NotFound.jsx";
 
-/* ---------- helpers ported from js/site.js ---------- */
-function iconFor(text) {
-  const t = String(text).toLowerCase();
-  if (t.includes("golf")) return "⛳";
-  if (t.includes("expressway") || t.includes("connectiv") || t.includes("frontage") || t.includes("commute")) return "🛣️";
-  if (t.includes("rera") || t.includes("registered")) return "🛡️";
-  if (t.includes("completed") || t.includes("ready")) return "🔑";
-  if (t.includes("clubhouse")) return "🏛️";
-  if (t.includes("pool")) return "🏊";
-  if (t.includes("sport") || t.includes("play")) return "🏸";
-  if (t.includes("gym") || t.includes("fitness")) return "🏋️";
-  if (t.includes("plot") || t.includes("land") || t.includes("township")) return "🗺️";
-  if (t.includes("price")) return "🏷️";
-  if (t.includes("office") || t.includes("business") || t.includes("commercial") || t.includes("retail") || t.includes("grade-a")) return "🏢";
-  if (t.includes("garden") || t.includes("green") || t.includes("landscape") || t.includes("open")) return "🌳";
-  if (t.includes("sector") || t.includes("location") || t.includes("noida")) return "📍";
-  if (t.includes("bhk") || t.includes("apartment") || t.includes("residence") || t.includes("home") || t.includes("penthouse")) return "🏠";
-  return "✦";
+// Vibrant project pages (2026-12-20 ACE Verde reference), data-adapted
+// for all 23 projects. Unverified sizes/distances stay On Request /
+// Directions; floor plans are clear representative layouts, captioned.
+const PIMG = "/images/project-new/";
+const COMPLETION = {
+  "ace-verde": "30 April 2029",
+  "ace-hanei": "30 October 2028",
+  "ace-arte": "15 February 2031",
+};
+const VERDE = {
+  status: "Under Construction",
+  config: "3 BHK, 3.5 BHK & Studio Apartments",
+  plans: ["3 BHK", "3.5 BHK", "Studio"],
+  facts: [["Location", "Sector 22A, Yamuna Expressway"], ["Project Area", "~8 Acres"], ["Township", "100-Acre Integrated Township"], ["Configuration", "3 BHK, 3.5 BHK & Studio Apartments"], ["Architecture", "Neo-Classical Design"], ["Developer", "ACE Group"]],
+};
+
+function planImg(plan) {
+  const s = plan.toLowerCase();
+  if (s.includes("studio")) return PIMG + "plan-studio.webp";
+  if (s.includes("4")) return PIMG + "plan-4bhk.webp";
+  if (s.includes("2")) return PIMG + "plan-2bhk.webp";
+  return PIMG + "plan-3bhk.webp";
 }
-function ribbonItems(p) {
-  const items = [];
-  const add = (icon, label, sub) => items.push({ icon, label, sub });
-  add(iconFor(p.config), p.config, "Configurations");
-  add("📍", p.location, "Location");
-  add("🛣️", p.corridorLabel, "Corridor");
-  add(iconFor(p.type), p.type, "Project type");
-  if (p.status) add("🔑", p.status, "Status");
-  if (p.rera) add("🛡️", "RERA Registered", p.rera);
-  p.highlights.forEach((h) => {
-    if (items.length < 8) add(iconFor(h), h, "Highlight");
-  });
-  if (items.length < 8) add("🏷️", "Price on request", "On enquiry");
-  return items.slice(0, 8);
-}
-function PlanArt() {
-  return (
-    <svg width="118" height="88" viewBox="0 0 120 90" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <rect x="6" y="6" width="108" height="78" rx="2" />
-      <path d="M6 46h44M50 6v78M50 46h28v38M78 62h36M84 6v26h30" />
-      <circle cx="99" cy="71" r="6" />
-    </svg>
-  );
-}
-function gallerySlides(p) {
-  const slides = [{ img: p.img, cap: p.name + " — project elevation (representative render)" }];
-  (p.gallery || []).forEach((g) => slides.push({ img: g[0], cap: g[1] }));
-  if (slides.length < 4) {
-    const keys = [];
-    if (/golf/i.test(p.name + " " + p.desc)) keys.push("golf");
-    ["clubhouse", "pool", "garden", "sports"].forEach((k) => keys.push(k));
-    keys.forEach((k) => {
-      if (slides.length < 4 && !slides.some((s) => s.img === AMENITY_IMGS[k].img))
-        slides.push({ img: AMENITY_IMGS[k].img, cap: AMENITY_IMGS[k].label + " — representative lifestyle image" });
-    });
-  }
-  return slides;
-}
-function scrollToEl(el) {
-  if (!el) return;
-  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+function splitName(name) {
+  const parts = name.split(" ");
+  return [parts[0], parts.slice(1).join(" ")];
 }
 
-const ANCHORS = [
-  ["overview", "Overview"],
-  ["amenities", "Amenities"],
-  ["floor-plans", "Floor Plans"],
-  ["price-list", "Price List"],
-  ["gallery", "Gallery"],
-  ["location", "Location"],
-];
-
-/* ---------- Express Your Interest mini-form ---------- */
-function MiniForm({ p }) {
-  const toast = useToast();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [errors, setErrors] = useState({});
-  const [sending, setSending] = useState(false);
-
-  async function onSubmit(ev) {
-    ev.preventDefault();
-    const errs = {};
-    if (!validName(name)) errs.name = "Please enter your name.";
-    if (!validPhone(phone)) errs.phone = "Enter a valid 10-digit mobile number.";
-    setErrors(errs);
-    if (Object.keys(errs).length) {
-      toast("Please fix the highlighted fields and try again.", "err");
-      return;
-    }
-    const payload = {
-      name: name.trim(),
-      phone: phone.trim(),
-      project: p.name,
-      message:
-        "Express Your Interest form on the " +
-        p.name +
-        " page — please share the price list, availability and site-visit options.",
-      _subject: "New Ace Group enquiry — " + p.name,
-      _template: "table",
-    };
-    setSending(true);
-    const sent = await submitLead(payload, p.slug, toast);
-    if (sent) {
-      setName("");
-      setPhone("");
-      setErrors({});
-    }
-    setSending(false);
-  }
-
-  return (
-    <form className="mini" noValidate onSubmit={onSubmit}>
-      <h2 className="serif">Express your interest</h2>
-      <p>Get the price list, availability and a site-visit slot for {p.name}.</p>
-      <label>
-        Your name
-        <input
-          type="text"
-          name="name"
-          autoComplete="name"
-          placeholder="e.g. Rohit Sharma"
-          value={name}
-          aria-invalid={String(!!errors.name)}
-          onChange={(e) => setName(e.target.value)}
-        />
-        {errors.name && (
-          <span className="field-err" data-err="name">
-            {errors.name}
-          </span>
-        )}
-      </label>
-      <label>
-        Mobile number
-        <input
-          type="tel"
-          name="phone"
-          autoComplete="tel"
-          inputMode="tel"
-          placeholder="10-digit mobile number"
-          value={phone}
-          aria-invalid={String(!!errors.phone)}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-        {errors.phone && (
-          <span className="field-err" data-err="phone">
-            {errors.phone}
-          </span>
-        )}
-      </label>
-      <button className="btn" type="submit" disabled={sending}>
-        {sending ? "Sending…" : "Request a callback"}
-      </button>
-      <p className="fineprint" style={{ color: "var(--on-dark-muted)", marginTop: 0 }}>
-        Prefer talking? Call{" "}
-        <a
-          href={"tel:+" + SITE.phoneIntl}
-          data-track="call_click"
-          onClick={() => track("call_click")}
-          style={{ color: "var(--gold-bright)" }}
-        >
-          {SITE.phoneDisplay}
-        </a>
-        .
-      </p>
-    </form>
-  );
-}
-
-/* ---------- Project detail page ---------- */
 export default function ProjectDetail() {
   const { slug } = useParams();
   const p = projectBySlug(slug);
-  const toast = useToast();
-  const rootRef = useRef(null);
-  const [slide, setSlide] = useState(0);
-
-  const d = p ? DETAILS[p.slug] || { tagline: p.desc, plans: [p.config], amenities: [] } : null;
-  const slides = useMemo(() => (p ? gallerySlides(p) : []), [p]);
-  const related = p
-    ? PROJECTS.filter((x) => x.slug !== p.slug && (x.corridor === p.corridor || x.type === p.type)).slice(0, 3)
-    : [];
-
-  useEffect(() => {
-    setSlide(0);
-    if (p) {
-      track("project_view", { project: p.slug });
-      track("page_view", { view: "project" });
-    }
-  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Keep the sticky anchor bar below the site header and size section
-  // offsets — same as the static site's wireDetailPage().
-  useEffect(() => {
-    if (!p || !rootRef.current) return;
-    const head = document.querySelector(".site-head");
-    const nav = rootRef.current.querySelector("#anchorNav");
-    if (head && nav) {
-      nav.style.top = head.offsetHeight + "px";
-      const offset = head.offsetHeight + nav.offsetHeight + 16;
-      rootRef.current.querySelectorAll(".sec-anchor").forEach((s) => {
-        s.style.scrollMarginTop = offset + "px";
-      });
-      const side = rootRef.current.querySelector(".sticky-side");
-      if (side) side.style.top = offset + "px";
-    }
-  }, [p]);
-
+  const [tab, setTab] = useState("All");
+  const [faq, setFaq] = useState(0);
+  useEffect(() => { if (p) track("page_view", { view: "project", project: p.slug }); }, [slug]); // eslint-disable-line
   if (!p) return <NotFound />;
-
-  const locPoints = LOCATION_POINTS[p.corridor] || [];
-  const locImg = /golf/i.test(p.name + " " + p.desc) ? AMENITY_IMGS.golf.img : AMENITY_IMGS.garden.img;
-  const lifeImg =
-    p.type === "Commercial"
-      ? AMENITY_IMGS.clubhouse.img
-      : p.slug === "ace-acreville"
-        ? AMENITY_IMGS.garden.img
-        : AMENITY_IMGS.pool.img;
-  const facts = [
-    ["Project", p.name],
-    ["Type", p.type],
-    ["Location", p.location],
-    ["Corridor", p.corridorLabel],
-    ["Configurations", p.config],
+  const d = DETAILS[p.slug] || { tagline: p.desc, plans: [p.config], amenities: [] };
+  const isVerde = p.slug === "ace-verde";
+  const config = isVerde ? VERDE.config : p.config;
+  const plans = isVerde ? VERDE.plans : d.plans;
+  const status = isVerde ? VERDE.status : p.status || "Status on Enquiry";
+  const [n1, n2] = splitName(p.name);
+  const heroImg = isVerde ? PIMG + "verde-hero.webp" : p.img;
+  const overviewImg = isVerde ? PIMG + "verde-overview.webp" : (p.gallery[0] && p.gallery[0][0]) || p.img;
+  const whyImg = isVerde ? PIMG + "verde-why.webp" : (p.gallery[1] && p.gallery[1][0]) || p.img;
+  const faqImg = isVerde ? PIMG + "verde-faq.webp" : p.img;
+  const locImg = isVerde ? PIMG + "verde-location.webp" : "/images/home-new/loc-wide.webp";
+  const facts = isVerde ? VERDE.facts : [
+    ["Location", p.location], ["Project Type", p.type], ["Configuration", config],
+    ["Status", status], ["Price", "On Request"], ["Developer", "ACE Group"],
   ];
-  if (p.status) facts.push(["Status", p.status]);
-  if (p.rera) facts.push(["RERA No.", p.rera]);
-  facts.push(["Price", "On request"]);
-
-  const CITY_BY_CORRIDOR = {
-    "noida-expressway": ["Noida", "Uttar Pradesh"],
-    "yamuna-expressway": ["Greater Noida", "Uttar Pradesh"],
-    "greater-noida-west": ["Greater Noida", "Uttar Pradesh"],
-    gurugram: ["Gurugram", "Haryana"],
-  };
-  const [cityName, stateName] = CITY_BY_CORRIDOR[p.corridor] || ["Noida", "Uttar Pradesh"];
-  const seoTitleBase = p.name + " " + p.location;
-  const seoTitle =
-    (seoTitleBase + " | " + p.config + " — Price on Request").length <= 78
-      ? seoTitleBase + " | " + p.config + " — Price on Request"
-      : seoTitleBase + " | Price on Request";
-  const seoDesc =
-    p.name + ": " + p.config + " at " + p.location + " (" + p.corridorLabel + "). " + p.desc +
-    (p.rera ? " RERA: " + p.rera + "." : "") + " Price on request — call +91 87997 56026.";
+  const amenityCards = (d.amenities.length ? d.amenities : [["pool", "Swimming Pool", ""], ["clubhouse", "Clubhouse", ""], ["gym", "Fitness Centre", ""], ["garden", "Landscaped Gardens", ""]]).slice(0, 6);
+  const galleryAll = [
+    [heroImg, p.name + " elevation (representative image)"],
+    ...p.gallery.map(([src, cap]) => [src, cap]),
+    ...amenityCards.slice(0, 4).map(([k, label]) => [(AMENITY_IMGS[k] || AMENITY_IMGS.pool).img, label + " - representative lifestyle image"]),
+  ].filter((v, i, a) => a.findIndex((x) => x[0] === v[0]) === i);
+  const galleryTabs = ["All", "Exterior", "Amenities", "Interiors", "Green Spaces"];
+  const gallery = tab === "All" ? galleryAll.slice(0, 5)
+    : tab === "Exterior" ? galleryAll.slice(0, 3)
+    : galleryAll.slice(1, 6);
+  const locPoints = LOCATION_POINTS[p.corridor] || [];
+  const related = sortProjects(PROJECTS.filter((x) => x.slug !== p.slug && x.corridor === p.corridor))
+    .concat(sortProjects(PROJECTS.filter((x) => x.slug !== p.slug && x.corridor !== p.corridor)))
+    .slice(0, 3);
+  const faqs = [
+    ["Where is " + p.name + " located?", p.name + " is located at " + p.location + " (" + p.corridorLabel + "). Exact location and directions are shared on enquiry - tap Check Location on Map or enquire for a site visit."],
+    ["What are the configurations at " + p.name + "?", config + ". Sizes and unit plans are shared on enquiry so you always get the current, verified details."],
+    ["What is the project status" + (COMPLETION[p.slug] ? " and possession date" : "") + "?", "Current status: " + status + "." + (COMPLETION[p.slug] ? " Declared completion: " + COMPLETION[p.slug] + " (as per RERA record; verify tower-wise handover in the Agreement for Sale)." : " Latest construction and possession updates are shared on enquiry.")],
+    ["What is the RERA number of " + p.name + "?", p.rera ? "UP RERA registration: " + p.rera + ". Please verify the current registration at up-rera.in before booking." : "RERA details are shared on enquiry - please verify the current registration at up-rera.in before booking."],
+    ["What amenities are available at " + p.name + "?", amenityCards.map((a) => a[1]).join(", ") + ". The full amenity list is shared with the brochure on enquiry."],
+    ["Is " + p.name + " a good investment option?", p.location + " is a growing corridor with improving connectivity and infrastructure. We share the current price list and payment plan on enquiry so you can judge value with verified numbers - no invented returns."],
+  ];
   const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE.url + "/" },
-          { "@type": "ListItem", position: 2, name: "Projects", item: SITE.url + "/projects" },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: p.corridorLabel,
-            item: SITE.url + "/projects?corridor=" + p.corridor,
-          },
-          { "@type": "ListItem", position: 4, name: p.name, item: SITE.url + "/projects/" + p.slug },
-        ],
-      },
-      {
-        "@type": "RealEstateListing",
-        name: p.name,
-        description: seoDesc,
-        image: SITE.url + p.img,
-        url: SITE.url + "/projects/" + p.slug,
-        category: p.type,
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: p.location,
-          addressLocality: cityName,
-          addressRegion: stateName,
-          addressCountry: "IN",
-        },
-        ...(p.rera ? { identifier: p.rera } : {}),
-      },
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE.url + "/" },
+      { "@type": "ListItem", position: 2, name: "Projects", item: SITE.url + "/projects" },
+      { "@type": "ListItem", position: 3, name: p.name, item: SITE.url + "/projects/" + p.slug },
     ],
   };
 
-  const gate = (item) => {
-    track("gate_request", { project: p.slug, item });
-    toast(item + " for " + p.name + " is shared on enquiry — use the form below or WhatsApp us and we’ll send it right away.");
-    scrollToEl(rootRef.current && rootRef.current.querySelector("#enquire"));
-  };
-  const goSlide = (n) => setSlide(((n % slides.length) + slides.length) % slides.length);
-
   return (
-    <div className="wrap" ref={rootRef}>
-      <Seo
-        title={seoTitle}
-        description={seoDesc}
-        path={"projects/" + p.slug}
-        image={p.img}
-        jsonLd={jsonLd}
-      />
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span aria-hidden="true">›</span>
-        <Link to="/projects">Projects</Link>
-        <span aria-hidden="true">›</span>
-        <Link to={"/projects?corridor=" + p.corridor}>{p.corridorLabel}</Link>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page">{p.name}</span>
-      </nav>
+    <div className="ah-proj">
+      <Seo title={p.name + " - " + p.location + " | Price, Floor Plans & RERA"} description={p.desc + " Price on request. Call " + SITE.phoneDisplay + "."} path={"projects/" + p.slug} image={p.img} jsonLd={jsonLd} />
 
-      {/* ---- Hero ---- */}
-      <div className="p-hero">
-        <img src={p.img} alt={p.name + " — " + p.location} fetchPriority="high" width="1920" height="820" />
-        <div className="p-hero-in">
-          <div className="offer-badges">
-            {p.status ? <span className="offer-badge green">{p.status} project</span> : null}
-            <span className="offer-badge">Price on request</span>
-            {p.rera ? <span className="offer-badge ghost">RERA {p.rera}</span> : null}
-            <span className="offer-badge ghost">{p.type}</span>
-          </div>
-          {p.logo ? (
-            <img className="p-logo" src={p.logo} alt={p.name + " logo"} width="400" height="266" />
-          ) : null}
-          <h1>{p.name}</h1>
-          <p className="p-tagline">{d.tagline}</p>
-          <p className="p-loc">📍 {p.location} · {p.corridorLabel}</p>
-        </div>
-      </div>
-
-      {/* ---- Sticky anchor nav ---- */}
-      <div className="anchor-nav" id="anchorNav">
-        <nav aria-label="On this project page">
-          {ANCHORS.map(([id, label]) => (
-            <a
-              key={id}
-              href={"#" + id}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToEl(rootRef.current && rootRef.current.querySelector("#" + id));
-              }}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-        <div className="anchor-cta">
-          <a
-            className="btn small"
-            href={"tel:+" + SITE.phoneIntl}
-            data-track="call_click"
-            onClick={() => track("call_click")}
-          >
-            ☎ {SITE.phoneDisplay}
-          </a>
-          <a
-            className="btn small wa"
-            target="_blank"
-            rel="noopener"
-            data-track="whatsapp_click"
-            onClick={() => track("whatsapp_click")}
-            href={waLink("Hi, I'm interested in " + p.name + " (" + p.location + "). Please share the price list and availability.")}
-          >
-            WhatsApp
-          </a>
-        </div>
-      </div>
-
-      {/* ---- Highlights ribbon ---- */}
-      <div className="ribbon" aria-label="Project highlights">
-        {ribbonItems(p).map((it, i) => (
-          <div className="ribbon-item" key={i}>
-            <span className="ric" aria-hidden="true">
-              {it.icon}
-            </span>
-            <b>{it.label}</b>
-            <span>{it.sub}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* ---- Overview + sticky Express Your Interest ---- */}
-      <section className="block sec-anchor" id="overview" style={{ paddingBottom: 10 }} aria-labelledby="ov-h">
-        <div className="detail-grid" style={{ marginTop: 0 }}>
-          <div>
-            <h2 id="ov-h" style={{ fontSize: "clamp(1.8rem,3.6vw,2.5rem)" }}>
-              Overview
-            </h2>
-            <p className="detail-desc">{p.desc}</p>
-            <div className="quick-facts">
-              <div className="qf">
-                <span>Project type</span>
-                <b>{p.type}</b>
-              </div>
-              <div className="qf">
-                <span>Location</span>
-                <b>{p.location}</b>
-              </div>
-              <div className="qf">
-                <span>Configurations</span>
-                <b>{p.config}</b>
-              </div>
+      {/* Hero */}
+      <section className="ah-p-hero">
+        <img className="ah-hero-bg" src={heroImg} alt={p.name + " - " + p.location} fetchPriority="high" />
+        <div className="ah-hero-fade" aria-hidden="true" />
+        <div className="ah-corner tl" aria-hidden="true" />
+        <div className="ah-wrap ah-p-hero-in">
+          <div className="ah-p-hero-text">
+            <p className="ah-eyebrow">ACE GROUP</p>
+            <h1>{n1} <span>{n2}</span></h1>
+            <p className="ah-p-loc"><Icon name="pin" size={20} /> {isVerde ? "Sector 22A, Yamuna Expressway, Greater Noida" : p.location}</p>
+            <h2 className="ah-p-tag">{isVerde ? "Luxury Residences in a 100-Acre Integrated Township" : d.tagline}</h2>
+            <p className="ah-lede">{p.desc}</p>
+            <div className="ah-p-facts">
+              <span><Icon name="building" size={30} /><b>{config}</b></span>
+              {isVerde && <span><Icon name="leaf" size={30} /><b>~8 Acres Project Area</b></span>}
+              {isVerde && <span><Icon name="layers" size={30} /><b>100-Acre Township</b></span>}
+              <span><Icon name="diamond" size={30} /><b>{isVerde ? "Neo-Classical Architecture" : p.type + " Project"}</b></span>
             </div>
-            <ul className="highlights">
-              {p.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-            <div className="cta-row">
-              <button className="btn" type="button" onClick={() => gate("Brochure")}>
-                Download brochure
-              </button>
-              <button className="btn ghost" type="button" onClick={() => gate("Site visit")}>
-                Schedule a site visit
-              </button>
+            <div className="ah-hero-btns">
+              <button type="button" className="ah-btn red" onClick={() => openLead(p.slug, "Brochure", "Send Me Brochure")}><Icon name="download" size={18} /> Download Brochure</button>
+              <button type="button" className="ah-btn outline" onClick={() => openLead(p.slug, "Project enquiry", "Enquire Now")}>Enquire Now <Icon name="arrow" size={18} /></button>
             </div>
-            <p className="fineprint">
-              Brochure, floor plans and the price list for {p.name} are shared on enquiry — tap a button
-              above or use the form, and our desk will send them on call / WhatsApp.
-            </p>
           </div>
-          <div className="sticky-side">
-            <MiniForm p={p} />
-            <aside className="facts" aria-label="Project facts">
-              <h2>Project facts</h2>
-              <dl>
-                {facts.map(([k, v]) => (
-                  <div className="row" key={k}>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
+          <EnquiryForm key={p.slug} defaultProject={p.slug} heading={"Enquire About " + p.name} intent="Hero enquiry" showEmail buttonLabel="Submit Enquiry" compact className="ah-form ah-p-form ah-compact" />
+        </div>
+        <div className="ah-wrap">
+          <div className="ah-status-strip">
+            <span><Icon name="building" size={24} /><small>Project Status</small><b>{status}</b></span>
+            <button type="button" onClick={() => openLead(p.slug, "Price List", "Send Me Price List")}><Icon name="doc" size={24} /><small>Price</small><b>On Request</b></button>
+            <span><Icon name="calendar" size={24} /><small>Proposed Completion</small><b>{COMPLETION[p.slug] || "On Enquiry"}</b></span>
+            <span><Icon name="shield" size={24} /><small>RERA Number</small><b>{p.rera || "Verify on UP RERA"}</b></span>
+          </div>
+          <nav className="ah-anchor" aria-label="Project sections">
+            {[["overview", "Overview"], ["configurations", "Configurations"], ["floor-plans", "Floor Plans"], ["amenities", "Amenities"], ["location", "Location"], ["gallery", "Gallery"], ["why", "Why Choose"], ["faqs", "FAQs"], ["enquire", "Enquire"]].map(([id, label]) => (
+              <a key={id} href={"#" + id}>{label}</a>
+            ))}
+          </nav>
+        </div>
+      </section>
+
+      {/* Overview */}
+      <section className="ah-sec" id="overview">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">PROJECT OVERVIEW</p>
+          <h2 className="ah-h2-center">About {n1} <span>{n2}</span></h2>
+          <div className="ah-overview-grid">
+            <div>
+              <p className="ah-body">{p.desc} {d.tagline}</p>
+              <div className="ah-icon-row four">
+                {[["building", "Premium " + (p.type === "Commercial" ? "Commercial" : "Residences")], ["trees", "Large Green Spaces"], ["pool", "Resort-Style Amenities"], ["award", "A Trusted ACE Group Project"]].map(([ic, t]) => (
+                  <span key={t}><Icon name={ic} size={32} /><b>{t}</b></span>
                 ))}
-              </dl>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      {/* ---- Amenities ---- */}
-      <section className="block sec-anchor" id="amenities" style={{ paddingTop: 26 }} aria-labelledby="am-h">
-        <div className="photo-band">
-          <img src={p.img} alt="" loading="lazy" decoding="async" width="1920" height="732" />
-          <div className="band-in">
-            <h2 id="am-h">Amenities &amp; lifestyle</h2>
-            <p>Life at {p.name} — the spaces and settings that come with the address.</p>
-          </div>
-        </div>
-        <div className="amen-grid">
-          {d.amenities.map((a) => (
-            <article className="amen-card" key={a[1]}>
-              <img
-                src={AMENITY_IMGS[a[0]].img}
-                alt={a[1] + " at " + p.name + " (representative)"}
-                loading="lazy"
-                decoding="async"
-                width="960"
-                height="640"
-              />
-              <h3>{a[1]}</h3>
-              <p>{a[2]}</p>
-            </article>
-          ))}
-        </div>
-        <p className="fineprint" style={{ textAlign: "center", marginTop: 14 }}>
-          Amenity photos are representative lifestyle images for this listing; the project’s final amenity
-          list is confirmed in the brochure.
-        </p>
-      </section>
-
-      {/* ---- Floor plans ---- */}
-      <section className="block sec-anchor" id="floor-plans" style={{ paddingTop: 10 }} aria-labelledby="fp-h">
-        <div className="sec-title">
-          <h2 id="fp-h">Floor plans</h2>
-          <p>One plan per configuration at {p.name}. Detailed plans with sizes are shared on enquiry.</p>
-        </div>
-        <div className="plan-grid" style={{ marginTop: 22 }}>
-          {d.plans.map((u) => (
-            <article className="plan-card" key={u}>
-              <div className="plan-art">
-                <PlanArt />
               </div>
-              <h3>{u}</h3>
-              <p>Layout &amp; sizes shared with the detailed floor plan.</p>
-              <button className="btn ghost small" type="button" onClick={() => gate("Floor plan — " + u)}>
-                Download floor plan
-              </button>
-            </article>
-          ))}
+              <button type="button" className="ah-btn red" onClick={() => openLead(p.slug, "Project details", "Send Me Details")}>Know More About the Project <Icon name="arrow" size={18} /></button>
+            </div>
+            <figure className="ah-fig"><img src={overviewImg} alt={p.name + " overview"} loading="lazy" /><figcaption>Representative image</figcaption></figure>
+          </div>
+          <div className="ah-facts-strip">
+            {facts.map(([k, v]) => (<span key={k}><small>{k}</small><b>{v}</b></span>))}
+          </div>
         </div>
       </section>
 
-      {/* ---- Price list ---- */}
-      <section className="block sec-anchor" id="price-list" style={{ paddingTop: 10 }} aria-labelledby="pl-h">
-        <div className="sec-title">
-          <h2 id="pl-h">Price list</h2>
-          <p>
-            Current prices for {p.name} are confirmed on enquiry — rates and availability change without
-            notice.
-          </p>
-        </div>
-        <div className="price-wrap" style={{ marginTop: 22 }}>
-          <table className="price">
-            <thead>
-              <tr>
-                <th scope="col">Type</th>
-                <th scope="col">Size</th>
-                <th scope="col">Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {d.plans.map((u) => (
-                <tr key={u}>
-                  <td className="type">{u}</td>
-                  <td>On Request</td>
-                  <td className="price">On Request</td>
-                </tr>
+      {/* Configurations */}
+      <section className="ah-sec alt" id="configurations">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">CONFIGURATIONS &amp; PRICING</p>
+          <h2 className="ah-h2-center">{n1} <span>{n2}</span> - Configurations</h2>
+          <p className="ah-sub">Choose from well-planned {config}, designed for modern living at {p.location}.</p>
+          <div className="ah-grid3">
+            {plans.slice(0, 3).map((plan, i) => (
+              <article className="ah-card" key={plan}>
+                <button type="button" className="ah-card-media btnlike" onClick={() => openLead(p.slug, plan + " price & size", "Send Me Price List")} aria-label={"Get " + plan + " price"}>
+                  <img src={isVerde ? PIMG + ["cfg-a.webp", "cfg-b.webp", "cfg-c.webp"][i] : planImg(plan)} alt={plan + " at " + p.name} loading="lazy" />
+                </button>
+                <div className="ah-card-body">
+                  <h3>{plan}{p.type === "Residential" && !/plot|township|floor/i.test(plan) ? " Apartments" : ""}</h3>
+                  <div className="ah-size-price">
+                    <button type="button" onClick={() => openLead(p.slug, plan + " size", "Send Me Details")}><small>Size</small><b>On Request</b></button>
+                    <button type="button" onClick={() => openLead(p.slug, plan + " price", "Send Me Price List")}><small>Price</small><b>On Request</b></button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="ah-light-strip inner">
+            <div className="ah-strip-in five">
+              {[["layers", "Multiple Configurations"], ["home", "Well-Planned Layouts"], ["expand", "Spacious Interiors"], ["diamond", "Premium Specifications"], ["chart", "High Investment Potential"]].map(([ic, t]) => (
+                <span key={t}><Icon name={ic} size={26} /> {t}</span>
               ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="cta-row" style={{ justifyContent: "center" }}>
-          <button className="btn" type="button" onClick={() => gate("Price list")}>
-            Download price list
-          </button>
+            </div>
+          </div>
+          <div className="ah-center-btn">
+            <button type="button" className="ah-btn red" onClick={() => openLead(p.slug, "Price List & Brochure", "Send Me Price List")}><Icon name="download" size={18} /> Download Price List &amp; Brochure</button>
+          </div>
         </div>
       </section>
 
-      {/* ---- Gallery ---- */}
-      <section className="block sec-anchor" id="gallery" style={{ paddingTop: 10 }} aria-labelledby="ga-h">
-        <div className="sec-title">
-          <h2 id="ga-h">Gallery</h2>
+      {/* Floor plans */}
+      <section className="ah-sec" id="floor-plans">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">FLOOR PLANS &amp; MASTER PLAN</p>
+          <h2 className="ah-h2-center">{n1} <span>{n2}</span> - Floor Plans &amp; Master Plan</h2>
+          <p className="ah-sub">Explore thoughtfully designed floor plans and a well-planned master layout for a modern and comfortable lifestyle.</p>
+          <div className="ah-plan-grid">
+            <figure className="ah-fig plan">
+              <button type="button" className="btnlike" onClick={() => openLead(p.slug, "Master Plan", "Send Me Master Plan")} aria-label="Get master plan">
+                <img src={PIMG + "master-plan.webp"} alt={p.name + " master plan - representative layout"} loading="lazy" />
+              </button>
+              <figcaption>Master Plan (representative layout) - actual plan shared on enquiry</figcaption>
+            </figure>
+            <div>
+              <h3 className="ah-plan-h">Apartment Floor Plans</h3>
+              <div className="ah-plan-cards">
+                {plans.slice(0, 3).map((plan) => (
+                  <button type="button" key={plan} className="ah-plan-card" onClick={() => openLead(p.slug, plan + " Floor Plan", "Send Me Floor Plans")}>
+                    <img src={planImg(plan)} alt={plan + " floor plan - representative layout"} loading="lazy" />
+                    <b>{plan}</b><small>Floor Plan</small>
+                  </button>
+                ))}
+              </div>
+              <p className="ah-caption">Representative layouts shown clear - actual {p.name} plans with sizes shared on enquiry.</p>
+              <div className="ah-icon-row three">
+                {[["expand", "Efficient Space Utilization"], ["home", "Modern Layouts"], ["leaf", "Well-Planned Living Spaces"]].map(([ic, t]) => (
+                  <span key={t}><Icon name={ic} size={28} /><b>{t}</b></span>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="ah-center-btn two">
+            <button type="button" className="ah-btn red" onClick={() => openLead(p.slug, "Floor Plans & Brochure", "Send Me Floor Plans")}><Icon name="download" size={18} /> Download Floor Plan &amp; Brochure</button>
+            <button type="button" className="ah-btn outline" onClick={() => openLead(p.slug, "Project enquiry", "Enquire Now")}>Enquire Now <Icon name="arrow" size={18} /></button>
+          </div>
         </div>
-        <div className="carousel" style={{ marginTop: 22 }}>
-          <div className="car-track" style={{ transform: "translateX(-" + slide * 100 + "%)" }}>
-            {slides.map((s, i) => (
-              <figure className="car-slide" key={i}>
-                <img
-                  src={s.img}
-                  alt={s.cap}
-                  {...(i === 0 ? { fetchPriority: "high" } : { loading: "lazy", decoding: "async" })}
-                  width="1920"
-                  height="960"
-                />
-                <figcaption>{s.cap}</figcaption>
+      </section>
+
+      {/* Amenities */}
+      <section className="ah-sec alt" id="amenities">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">AMENITIES &amp; LIFESTYLE</p>
+          <h2 className="ah-h2-center">{n1} <span>{n2}</span> - Premium Amenities for a Better Life</h2>
+          <p className="ah-sub">Experience a modern, resort-style lifestyle with a wide range of amenities designed for comfort, leisure and well-being.</p>
+          <div className="ah-amen-grid">
+            <figure className="ah-fig amen-main">
+              <img src={isVerde ? PIMG + "amen-pool.webp" : (AMENITY_IMGS.pool.img)} alt="Swimming pool - representative image" loading="lazy" />
+              <figcaption>Representative image</figcaption>
+            </figure>
+            <div className="ah-amen-cards">
+              {amenityCards.map(([k, label, desc], i) => (
+                <article className="ah-amen-card" key={label}>
+                  <img src={isVerde ? PIMG + ["amen-gym.webp", "amen-club.webp", "amen-sports.webp", "amen-kids.webp", "amen-garden.webp", "amen-yoga.webp"][i % 6] : (AMENITY_IMGS[k] || AMENITY_IMGS.pool).img} alt={label + " - representative image"} loading="lazy" />
+                  <b>{label}</b>{desc ? <p>{desc}</p> : null}
+                </article>
+              ))}
+            </div>
+          </div>
+          <div className="ah-light-strip inner">
+            <div className="ah-strip-in">
+              {[["pool", "Swimming Pool"], ["road", "Jogging & Cycling Track"], ["users", "Multipurpose Hall"], ["gym", "Indoor Games"], ["shield", "24x7 Security"], ["building", "Ample Parking"], ["trees", "Open Green Spaces"]].map(([ic, t]) => (
+                <span key={t}><Icon name={ic} size={26} /> {t}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Location */}
+      <section className="ah-sec" id="location">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">LOCATION &amp; CONNECTIVITY</p>
+          <h2 className="ah-h2-center">{n1} <span>{n2}</span> - A Well-Connected Address</h2>
+          <p className="ah-sub">Strategically located at {p.location}, {p.name} offers seamless connectivity to key destinations, business hubs and upcoming infrastructure developments.</p>
+          <div className="ah-loc-grid">
+            <figure className="ah-fig">
+              <img src={locImg} alt={p.location + " corridor"} loading="lazy" />
+              <figcaption><Icon name="pin" size={16} /> {p.location}</figcaption>
+            </figure>
+            <div>
+              <h3 className="ah-plan-h">Key Connectivity</h3>
+              <div className="ah-loc-points">
+                {locPoints.slice(0, 3).map(([title, items]) => (
+                  <div key={title}><b>{title}</b><p>{items[0]}</p></div>
+                ))}
+              </div>
+              <div className="ah-nearby">
+                <h4>Nearby Destinations</h4>
+                {locPoints.flatMap(([, items]) => items).slice(0, 6).map((item) => (
+                  <button type="button" key={item} onClick={() => openLead(p.slug, "Location - " + item, "Send Location Details")}>
+                    <span>{item}</span><b>Directions</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="ah-center-btn two">
+            <a className="ah-btn red" href={"https://www.google.com/maps/search/" + encodeURIComponent(p.name + " " + p.location)} target="_blank" rel="noopener"><Icon name="pin" size={18} /> Check Location on Map</a>
+            <button type="button" className="ah-btn outline" onClick={() => openLead(p.slug, "Location & directions", "Send Location Details")}>Enquire Now <Icon name="arrow" size={18} /></button>
+          </div>
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section className="ah-sec alt" id="gallery">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">PROJECT GALLERY</p>
+          <h2 className="ah-h2-center">{n1} <span>{n2}</span> - Project Gallery</h2>
+          <p className="ah-sub">Take a closer look at the architecture, lifestyle amenities and thoughtfully designed spaces at {p.name}, {p.location}.</p>
+          <div className="ah-tabs" role="tablist" aria-label="Gallery categories">
+            {galleryTabs.map((t) => (
+              <button key={t} type="button" role="tab" aria-selected={String(tab === t)} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>
+            ))}
+          </div>
+          <div className="ah-gallery">
+            {gallery.map(([src, cap], i) => (
+              <figure key={src + i} className={i === 0 ? "main" : ""}>
+                <img src={src} alt={cap} loading="lazy" />
+                <figcaption>{cap}</figcaption>
               </figure>
             ))}
           </div>
-          <button
-            className="car-btn prev"
-            type="button"
-            aria-label="Previous gallery image"
-            onClick={() => {
-              goSlide(slide - 1);
-              track("gallery_nav", { project: p.slug, dir: "prev" });
-            }}
-          >
-            ‹
-          </button>
-          <button
-            className="car-btn next"
-            type="button"
-            aria-label="Next gallery image"
-            onClick={() => {
-              goSlide(slide + 1);
-              track("gallery_nav", { project: p.slug, dir: "next" });
-            }}
-          >
-            ›
-          </button>
-          <div className="car-dots" role="tablist" aria-label="Gallery images">
-            {slides.map((s, i) => (
-              <button
-                key={i}
-                type="button"
-                data-slide={i}
-                aria-current={String(i === slide)}
-                aria-label={"Show image " + (i + 1)}
-                onClick={() => goSlide(i)}
-              ></button>
-            ))}
+          <div className="ah-center-btn two">
+            <button type="button" className="ah-btn red" onClick={() => openLead(p.slug, "Brochure", "Send Me Brochure")}><Icon name="download" size={18} /> Download Brochure</button>
+            <button type="button" className="ah-btn outline" onClick={() => openLead(p.slug, "Project enquiry", "Enquire Now")}>Enquire Now <Icon name="arrow" size={18} /></button>
           </div>
         </div>
       </section>
 
-      {/* ---- Location ---- */}
-      <section className="block sec-anchor" id="location" style={{ paddingTop: 10 }} aria-labelledby="lo-h">
-        <div className="sec-title">
-          <h2 id="lo-h">Location advantages</h2>
-          <p>
-            {p.location} — on the {p.corridorLabel} corridor.
-          </p>
-        </div>
-        <div className="loc-grid" style={{ marginTop: 22 }}>
-          <div className="loc-visual">
-            <img
-              src={locImg}
-              alt={"Around " + p.location + " (representative)"}
-              loading="lazy"
-              decoding="async"
-              width="960"
-              height="640"
-            />
-            <div className="loc-cap">
-              <b>{p.location}</b>
-              <span>{p.corridorLabel} corridor</span>
+      {/* Why choose */}
+      <section className="ah-sec" id="why">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">WHY CHOOSE {p.name.toUpperCase()}</p>
+          <h2 className="ah-h2-center">Why Choose {n1} <span>{n2}?</span></h2>
+          <p className="ah-sub">A perfect blend of trusted brand value, prime location, modern homes and a future-ready lifestyle at {p.location}.</p>
+          <div className="ah-overview-grid">
+            <figure className="ah-fig"><img src={whyImg} alt={p.name} loading="lazy" /><figcaption>Representative image</figcaption></figure>
+            <div className="ah-why-list">
+              {[["award", "Trusted Developer", "A landmark development by ACE Group, known for quality and timely delivery."],
+                ["pin", "Prime Location", "Strategic location at " + p.location + " with excellent connectivity."],
+                ["diamond", "Premium Living", "Thoughtfully designed spaces with modern layouts and premium finishes."],
+                ["pool", "Resort-Style Amenities", "Clubhouse, pool, sports facilities, landscaped gardens and more."],
+                ["chart", "High Growth Potential", "A fast-developing corridor with strong long-term value."],
+                ["leaf", "Future Ready Location", "Close to upcoming infrastructure and key destinations."]].map(([ic, t, dsc]) => (
+                <div key={t} className="ah-why-item"><span className="ah-why-icon"><Icon name={ic} size={28} /></span><div><b>{t}</b><p>{dsc}</p></div></div>
+              ))}
             </div>
           </div>
-          <div className="loc-cards">
-            {locPoints.map((lp) => (
-              <div className="loc-card" key={lp[0]}>
-                <h3>{lp[0]}</h3>
-                <ul>
-                  {lp[1].map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="ah-light-strip inner">
+            <div className="ah-strip-in five">
+              {[["users", "Well-Planned Community"], ["trees", "Large Green Spaces"], ["shield", "Safe & Secure Living"], ["road", "Excellent Connectivity"], ["leaf", "Modern Lifestyle"]].map(([ic, t]) => (
+                <span key={t}><Icon name={ic} size={26} /> {t}</span>
+              ))}
+            </div>
+          </div>
+          <div className="ah-center-btn">
+            <button type="button" className="ah-btn red" onClick={() => openLead(p.slug, "Project enquiry", "Enquire Now")}>Enquire Now <Icon name="arrow" size={18} /></button>
           </div>
         </div>
       </section>
 
-      {/* ---- Enquire now ---- */}
-      <section className="block sec-anchor" id="enquire" style={{ paddingTop: 10 }} aria-labelledby="en-h">
-        <div className="sec-title">
-          <h2 id="en-h">Enquire now</h2>
-          <p>Ask about {p.name} — price list, availability, floor plans and site visits.</p>
+      {/* Related */}
+      <section className="ah-sec alt">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">MORE ACE GROUP PROJECTS</p>
+          <h2 className="ah-h2-center">Related <span>Projects</span></h2>
+          <p className="ah-sub">New launch projects first, then ongoing, under construction and delivered.</p>
+          <div className="ah-grid3">
+            {related.map((r) => {
+              const [a, b] = splitName(r.name);
+              return (
+                <article className="ah-card" key={r.slug}>
+                  <Link className="ah-card-media" to={"/projects/" + r.slug} aria-label={"View " + r.name}>
+                    <img src={r.img} alt={r.name + " - " + r.location} loading="lazy" />
+                    <span className="ah-badge red">{r.status || r.type}</span>
+                  </Link>
+                  <div className="ah-card-body">
+                    <h3>{a} <span>{b}</span></h3>
+                    <p className="ah-loc"><Icon name="pin" size={17} /> {r.location}</p>
+                    <div className="ah-card-foot">
+                      <button type="button" className="ah-conf" onClick={() => openLead(r.slug, "Price List", "Send Me Price List")}><Icon name="bed" size={22} /><span>{r.config}</span></button>
+                      <Link className="ah-view" to={"/projects/" + r.slug}>View Project <Icon name="arrow" size={16} /></Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
-        <div className="enquire-split" style={{ marginTop: 22 }}>
+      </section>
+
+      {/* FAQ */}
+      <section className="ah-sec" id="faqs">
+        <div className="ah-wrap">
+          <p className="ah-eyebrow center">FREQUENTLY ASKED QUESTIONS</p>
+          <h2 className="ah-h2-center">{n1} <span>{n2}</span> - FAQs</h2>
+          <p className="ah-sub">Get quick answers to common questions about {p.name}, {p.location}.</p>
+          <div className="ah-overview-grid">
+            <figure className="ah-fig"><img src={faqImg} alt={p.name} loading="lazy" /><figcaption>Representative image</figcaption></figure>
+            <div className="ah-faqs">
+              {faqs.map(([q, a], i) => (
+                <div className={"ah-faq" + (faq === i ? " open" : "")} key={q}>
+                  <button type="button" aria-expanded={String(faq === i)} onClick={() => setFaq(faq === i ? -1 : i)}>
+                    {q}<span aria-hidden="true">{faq === i ? "-" : "+"}</span>
+                  </button>
+                  {faq === i && <p>{a}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="ah-faq-cta">
+            <span><b>Still Have Questions?</b><small>Our property experts will help you with details, site visit and best offers.</small></span>
+            <a className="ah-btn red" href={"tel:+" + SITE.phoneIntl} data-track="call_click" onClick={() => track("call_click")}><Icon name="phone" size={18} /> Talk to Our Expert {SITE.phoneDisplay}</a>
+            <button type="button" className="ah-btn outline" onClick={() => openLead(p.slug, "Project enquiry", "Enquire Now")}>Enquire Now <Icon name="arrow" size={18} /></button>
+          </div>
+        </div>
+      </section>
+
+      {/* Enquire */}
+      <section className="ah-sec alt" id="enquire">
+        <div className="ah-wrap ah-enquire-grid">
           <div>
-            <EnquiryForm key={p.slug} defaultProject={p.slug} />
-          </div>
-          <div className="life-img">
-            <img
-              src={lifeImg}
-              alt={"Lifestyle at " + p.name + " (representative)"}
-              loading="lazy"
-              decoding="async"
-              width="960"
-              height="960"
-            />
-          </div>
-        </div>
-        <p className="fineprint" style={{ marginTop: 16 }}>
-          Photos on this page show this project as published by the developer and property portals; renders
-          are indicative and the finished project may differ.{" "}
-          {p.rera
-            ? "RERA No. " + p.rera + " — shown as listed in project sources; please verify the current registration at up-rera.in before booking."
-            : "RERA and possession details for this project are shared on enquiry."}
-        </p>
-      </section>
-
-      {/* ---- Related ---- */}
-      {related.length ? (
-        <section className="block" style={{ paddingTop: 6, paddingBottom: 10 }} aria-labelledby="rel-h">
-          <div className="sec-head">
-            <div>
-              <h2 id="rel-h">Related projects</h2>
-              <p>More Ace Group addresses in the {p.corridorLabel} corridor and similar formats.</p>
+            <p className="ah-eyebrow">GET IN TOUCH</p>
+            <h2>Enquire About {n1} <span>{n2}</span></h2>
+            <p className="ah-body">Share your details for the latest price list, floor plans, availability and a site visit at {p.location}.</p>
+            <div className="ah-touch-points">
+              {[["headset", "Expert Guidance", "Get personalized project suggestions."], ["clock", "Quick Response", "Our team gets back to you promptly."], ["shield", "Hassle-Free Support", "From shortlisting to final selection."]].map(([ic, t, dsc]) => (
+                <div key={t} className="ah-why-item"><span className="ah-why-icon pink"><Icon name={ic} size={28} /></span><div><b>{t}</b><p>{dsc}</p></div></div>
+              ))}
             </div>
-            <Link className="sec-link" to="/projects">
-              All projects →
-            </Link>
           </div>
-          <div className="grid">
-            {related.map((r) => (
-              <ProjectCard key={r.slug} p={r} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+          <EnquiryForm key={"bottom-" + p.slug} defaultProject={p.slug} heading="Enquire Now" intent="Project page enquiry" showEmail buttonLabel="Submit Enquiry" className="ah-form" />
+        </div>
+      </section>
     </div>
   );
 }

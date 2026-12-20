@@ -75,3 +75,11 @@ export function validName(value) {
   return value.trim().length >= 2;
 }
 export { projectBySlug };
+
+// Open the minimalist lead popup from anywhere (price / floor plan /
+// location / brochure clicks), preselecting project + intent.
+export function openLead(projectSlug, intent, button) {
+  window.dispatchEvent(
+    new CustomEvent("ace-lead", { detail: { project: projectSlug || "", intent: intent || "", button: button || "" } })
+  );
+}
