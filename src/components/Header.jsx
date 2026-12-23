@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { SITE } from "../config.js";
 import { PROJECTS, sortProjects } from "../data/projects.js";
@@ -11,6 +11,14 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [drop, setDrop] = useState("");
   const close = () => { setOpen(false); setDrop(""); };
+  // Hover intent: short delay before closing so moving from the button
+  // down into the menu never drops it mid-way (user report 2026-12-23).
+  const dropTimer = useRef(null);
+  const openDrop = (label) => { clearTimeout(dropTimer.current); setDrop(label); };
+  const closeDropSoon = () => {
+    clearTimeout(dropTimer.current);
+    dropTimer.current = setTimeout(() => setDrop(""), 300);
+  };
   const top = sortProjects(PROJECTS).slice(0, 6);
   const menus = {
     Projects: [...top.map((p) => ["/projects/" + p.slug, p.name]), ["/projects", "All Projects"]],
@@ -41,7 +49,10 @@ export default function Header() {
           <NavLink to="/" end onClick={close}>Home</NavLink>
           <NavLink to="/about" onClick={close}>About</NavLink>
           {Object.entries(menus).map(([label, items]) => (
-            <span className="ah-drop" key={label} onMouseEnter={() => setDrop(label)} onMouseLeave={() => setDrop("")}>
+            <span className="ah-drop" key={label} onMouseEnter={() => openDrop(label)} onMouseLeave={closeDropSoon}
+              onFocus={() => openDrop(label)}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) closeDropSoon(); }}
+              onKeyDown={(e) => { if (e.key === "Escape") setDrop(""); }}>
               <button type="button" className="ah-drop-btn" aria-expanded={String(drop === label)} onClick={() => setDrop(drop === label ? "" : label)}>
                 {label} <span aria-hidden="true">&#9662;</span>
               </button>

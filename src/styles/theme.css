@@ -477,3 +477,9 @@ form.enquiry.ah-compact input,form.enquiry.ah-compact select{font-size:1rem!impo
 @media(max-width:768px){.ah-hero-in,.ah-p-hero-in{padding-right:18px}}
 .ah-loc-body{min-width:0}
 .ah-loc-body p{overflow-wrap:break-word}
+
+/* Dropdown hover fix 2026-12-23 (user: menu disappears before click):
+   menu sits 8px below button; that gap was outside the hover area, so
+   onMouseLeave fired while crossing it. Invisible bridge fills the gap. */
+.ah-drop-menu::before{content:"";position:absolute;top:-12px;left:0;right:0;height:12px}
+@media(max-width:1320px){.ah-drop-menu::before{display:none}}
