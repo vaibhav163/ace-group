@@ -52,7 +52,7 @@ export function BlogIndex() {
   );
 }
 
-function Block({ b }) {
+function Block({ b, eager }) {
   if (b.t === "h2") return <h2>{b.x}</h2>;
   if (b.t === "h3") return <h3>{b.x}</h3>;
   if (b.t === "ul")
@@ -90,7 +90,7 @@ function Block({ b }) {
   if (b.t === "img")
     return (
       <figure className="blog-fig">
-        <img src={b.src} alt={b.alt} loading="lazy" decoding="async" />
+        <img src={b.src} alt={b.alt} loading={eager ? "eager" : "lazy"} decoding="async" />
         {b.caption ? <figcaption>{b.caption}</figcaption> : null}
       </figure>
     );
@@ -154,7 +154,7 @@ export function BlogPost() {
         <p className="blog-meta">{b.cat} · {b.date} · {b.read}</p>
         <h1>{b.title}</h1>
         {b.blocks.map((blk, i) => (
-          <Block b={blk} key={i} />
+          <Block b={blk} eager={i === 0} key={i} />
         ))}
         <div className="blog-cta">
           <h2>{b.ctaHeading || "Interested in this project?"}</h2>
