@@ -27,8 +27,8 @@ export default function Footer() {
           <div className="ah-foot-grid">
             <div>
               <img className="ah-logo-img ah-logo-foot" src="/assets/ace-group-logo.png" alt="ACE Group" width="239" height="90" loading="lazy" />
-              <span className="ah-brand-sub">Group Sales · Authorized Channel Partner</span>
-              <p>Explore premium residential and commercial properties in Noida, Greater Noida and Yamuna Expressway with ACE Group Sales — authorized channel partner.</p>
+              <span className="ah-brand-sub">   </span>
+              <p>Explore premium residential and commercial properties in Noida, Greater Noida and Yamuna Expressway with ACE Group Sales —  .</p>
               <div className="ah-social">
                 <a href={waLink("Hi, I'm interested in an Ace Group project.")} target="_blank" rel="noopener" aria-label="WhatsApp" data-track="whatsapp_click" onClick={() => track("whatsapp_click")}><Icon name="phone" size={18} /></a>
                 <a href={"mailto:" + SITE.email} aria-label="Email"><Icon name="mail" size={18} /></a>
@@ -77,7 +77,7 @@ export default function Footer() {
           </div>
           <div className="disclaimer ah-disclaimer">
             <p>
-              <b>Disclaimer:</b> This website is owned and operated by an <b>authorized channel partner</b> of
+              <b>Disclaimer:</b> This website is owned and operated by an <b> </b> of
               Ace Group and is <b>not</b> the official website of Ace Group or its subsidiaries. Project
               names, images and details are shown for information only; images on this site are representative
               renders and may differ from the actual project. Prices and availability change without notice and

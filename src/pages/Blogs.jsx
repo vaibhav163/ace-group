@@ -12,8 +12,8 @@ export function BlogIndex() {
   return (
     <div className="wrap">
       <Seo
-        title="Ace Group Blog — Project Guides & Buyer Advice | Authorized Channel Partner"
-        description="Guides to Ace Group projects in Noida and the Yamuna Expressway — prices on request, floor plans, RERA details and location advantages, from the authorized channel partner desk."
+        title="Ace Group Blog — Project Guides & Buyer Advice |  "
+        description="Guides to Ace Group projects in Noida and the Yamuna Expressway — prices on request, floor plans, RERA details and location advantages, from the   desk."
         path="blogs"
       />
       <nav className="crumbs" aria-label="Breadcrumb">
@@ -106,7 +106,7 @@ export function BlogPost() {
   if (!b) {
     return (
       <div className="wrap">
-        <Seo title="Blog Not Found | Ace Group — Authorized Channel Partner" description="This blog post could not be found. Browse Ace Group project guides instead." path="blogs" />
+        <Seo title="Blog Not Found | Ace Group —  " description="This blog post could not be found. Browse Ace Group project guides instead." path="blogs" />
         <section className="block">
           <h1>Blog not found</h1>
           <p style={{ marginTop: 12 }}>
@@ -160,7 +160,7 @@ export function BlogPost() {
           <h2>{b.ctaHeading || "Interested in this project?"}</h2>
           <p>
             Get the latest price list, floor plans, availability and site-visit assistance from the
-            authorized channel partner desk. Prices are confirmed on enquiry.
+              desk. Prices are confirmed on enquiry.
           </p>
           <div className="hero-actions" style={{ marginTop: 16 }}>
             <Link className="btn" to={"/projects/" + b.projectSlug}>

@@ -121,7 +121,7 @@ export default function EnquiryForm({ defaultProject = "", heading = "Request a 
         {sending ? "Sending…" : buttonLabel}
       </button>
       {!compact && (<p className="fineprint">
-        Submitting sends your details to our channel-partner desk by email. Prefer talking? Call{" "}
+        Submitting sends your details to our   desk by email. Prefer talking? Call{" "}
         <a href={"tel:+" + SITE.phoneIntl} data-track="call_click" onClick={() => track("call_click")}>
           {SITE.phoneDisplay}
         </a>

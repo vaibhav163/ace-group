@@ -1,6 +1,6 @@
-# Ace Group — Authorized Channel Partner (React)
+# Ace Group —   (React)
 
-React conversion of the acegroupsales.com channel-partner website (originally a static multi-file site, delivered 2026-10-19). Same design (the original `css/style.css` is reused as-is), same data, same features — rebuilt as a Vite + React 18 SPA with react-router-dom.
+React conversion of the acegroupsales.com   website (originally a static multi-file site, delivered 2026-10-19). Same design (the original `css/style.css` is reused as-is), same data, same features — rebuilt as a Vite + React 18 SPA with react-router-dom.
 
 - **23 projects** (15 residential, 8 commercial) — data in `src/data/projects.js`, converted faithfully from the static site's `js/site.js` (every slug, RERA number, image path, description, highlight, gallery caption, plus the per-project DETAILS / amenities / location blocks).
 - **Config** (domain, phone, FormSubmit endpoint, GA / Meta Pixel placeholder IDs) — `src/config.js`.

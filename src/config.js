@@ -2,7 +2,7 @@
 // Edit everything from here (same fields as the original CONFIG block).
 export const SITE = {
   "url": "https://acegroupsales.com",
-  "name": "Ace Group — Authorized Channel Partner",
+  "name": "Ace Group —  ",
   "phoneDisplay": "+91 87997 56026",
   "phoneIntl": "918799756026",
   "formEndpoint": "",

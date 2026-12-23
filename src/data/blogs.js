@@ -169,7 +169,7 @@ export const BLOGS = [
     },
     {
       "t": "p",
-      "x": "<em>Disclaimer: Ace Group Sales is an authorized channel partner, not the official ACE Group website. All project details, configurations, amenities, pricing and availability should be independently verified before purchase. Information may change over time. Buyers are advised to review the relevant legal documents and official UP RERA records.</em>"
+      "x": "<em>Disclaimer: Ace Group Sales is an  , not the official ACE Group website. All project details, configurations, amenities, pricing and availability should be independently verified before purchase. Information may change over time. Buyers are advised to review the relevant legal documents and official UP RERA records.</em>"
     }
   ]
 },

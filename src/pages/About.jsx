@@ -41,7 +41,7 @@ export default function About() {
             <ul className="about-points">
               <li>
                 <span>
-                  <b>This website</b> is operated by an authorized channel partner of Ace Group — your
+                  <b>This website</b> is operated by an   of Ace Group — your
                   enquiry comes to us, and we arrange site visits, price lists and booking assistance.
                 </span>
               </li>

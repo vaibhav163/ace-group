@@ -49,7 +49,7 @@ export default function Seo({ title, description, path = "", image, jsonLd }) {
 // matches the static pages' heads).
 export const PAGE_SEO = {
   home: {
-    t: "Ace Group Projects in Noida & Yamuna Expressway | Authorized Channel Partner",
+    t: "Ace Group Projects in Noida & Yamuna Expressway |  ",
     d: "Explore Ace Group residential and commercial projects — ACE Parkway, Starlit, Golfshire, Terra, Verde, ACE 153 and more across Noida, the Yamuna Expressway and Greater Noida West. Prices on request. Call +91 87997 56026.",
   },
   projects: {
@@ -58,14 +58,14 @@ export const PAGE_SEO = {
   },
   about: {
     t: "About Ace Group | Noida Developer — Channel Partner",
-    d: "Ace Group is a Noida-based developer led by Ajay Chaudhary, building townships and commercial projects along the Noida & Yamuna Expressways. Learn about the portfolio and this channel-partner website.",
+    d: "Ace Group is a Noida-based developer led by Ajay Chaudhary, building townships and commercial projects along the Noida & Yamuna Expressways. Learn about the portfolio and this   website.",
   },
   contact: {
     t: "Enquire — Ace Group Projects | Call +91 87997 56026",
-    d: "Enquire about any Ace Group project: price lists, availability, site visits and booking assistance from the authorized channel partner desk. Call or WhatsApp +91 87997 56026.",
+    d: "Enquire about any Ace Group project: price lists, availability, site visits and booking assistance from the   desk. Call or WhatsApp +91 87997 56026.",
   },
   notfound: {
-    t: "Page Not Found (404) | Ace Group — Authorized Channel Partner",
+    t: "Page Not Found (404) | Ace Group —  ",
     d: "The page you requested could not be found. Browse all Ace Group projects in Noida, Yamuna Expressway and Greater Noida West instead.",
   },
 };
