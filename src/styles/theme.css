@@ -451,3 +451,29 @@ form.enquiry.ah-compact input,form.enquiry.ah-compact select{font-size:1rem!impo
 .ah-logo-foot{height:58px}
 .ah-brand-sub{margin-left:2px;font-size:.78rem;letter-spacing:.02em;color:#444}
 @media(max-width:768px){.ah-logo-img{height:42px}.ah-brand-sub{font-size:.66rem}}
+
+/* Error fix preview 2026-12-23 (user screenshot/video): white footer
+   inherited old dark-footer cream heading colour; header squeezed at
+   zoom/laptop widths shifting page left; dropdowns made solid. */
+.ah-foot-grid h3{color:var(--ah-ink)}
+.ah-contact-list span{color:var(--ah-muted)}
+.ah-drop-menu{background:#fff!important;opacity:1;border:1px solid #e3d9c8;box-shadow:0 24px 48px rgba(0,0,0,.22)}
+.ah-hero-in,.ah-p-hero-in{margin-inline:auto;width:100%;padding-right:36px}
+.ah-hero h1{max-width:min(680px,100%)}
+.ah-logo-img{flex:0 0 auto}
+@media(max-width:1280px){
+ .ah-foot-cta{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto}
+ .ah-foot-cta>*{min-width:0}
+ .ah-foot-cta p{grid-column:2/4}
+}
+@media(max-width:1320px){
+ .ah-toggle{display:block}
+ .ah-nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:12px 20px 18px;border-bottom:3px solid var(--ah-red);box-shadow:0 24px 40px rgba(0,0,0,.14)}
+ .ah-nav.open{display:flex}
+ .ah-drop-menu{position:static;box-shadow:none;border:0;padding:2px 0 8px 16px}
+ .ah-call .call-label{display:none}
+ .ah-call{padding:11px 14px}
+}
+@media(max-width:768px){.ah-hero-in,.ah-p-hero-in{padding-right:18px}}
+.ah-loc-body{min-width:0}
+.ah-loc-body p{overflow-wrap:break-word}
