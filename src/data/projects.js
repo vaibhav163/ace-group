@@ -1389,3 +1389,10 @@ export function statusRank(p) {
 }
 export const sortProjects = (list) =>
   [...list].sort((a, b) => statusRank(a) - statusRank(b) || a.name.localeCompare(b.name));
+
+// True when the recorded configuration offers exactly n BHK
+// ("3 & 3.5 BHK" -> 3 only, never 5; "2, 3 & 4 BHK" -> 2, 3, 4).
+export function hasBhk(p, n) {
+  const nums = [...String(p.config || "").matchAll(/(?:^|[^\d.])(\d+(?:\.\d+)?)\s*(?=&|,|BHK\b)/gi)].map((m) => parseFloat(m[1]));
+  return nums.includes(Number(n));
+}

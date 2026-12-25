@@ -66,6 +66,17 @@ export default function Footer() {
                 <li><Link to="/projects-in-gurugram">Gurugram</Link></li>
               </ul>
             </nav>
+            <nav aria-label="Popular searches">
+              <h3>Popular Searches</h3>
+              <ul>
+                <li><Link to="/2bhk-projects">2 BHK Projects</Link></li>
+                <li><Link to="/3bhk-projects">3 BHK Projects</Link></li>
+                <li><Link to="/4bhk-projects">4 BHK Projects</Link></li>
+                <li><Link to="/5bhk-projects">5 BHK Projects</Link></li>
+                <li><Link to="/residential-projects">Residential Projects</Link></li>
+                <li><Link to="/commercial-projects">Commercial Projects</Link></li>
+              </ul>
+            </nav>
             <div>
               <h3>Contact Info</h3>
               <ul className="ah-contact-list">

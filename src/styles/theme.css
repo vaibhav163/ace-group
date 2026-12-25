@@ -189,7 +189,7 @@ h1 span,h2 span,h3 span{color:var(--ah-red)}
 .ah-cta-call{background:#fff;color:var(--ah-red);font-weight:900;text-decoration:none;padding:15px 24px;border-radius:12px;display:inline-flex;gap:9px;align-items:center;white-space:nowrap}
 .ah-cta-enquire{background:transparent;color:#fff;border:2px solid #fff;font-weight:800;padding:14px 24px;border-radius:12px;cursor:pointer;display:inline-flex;gap:9px;align-items:center;white-space:nowrap}
 .ah-cta-enquire .ah-icon{color:#fff}
-.ah-foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.2fr;gap:36px;padding:52px 0 10px}
+.ah-foot-grid{display:grid;grid-template-columns:1.4fr .85fr .85fr .85fr .95fr 1.1fr;gap:30px;padding:52px 0 10px}
 .ah-foot-grid h3{font-size:1.25rem;margin-bottom:16px;position:relative;padding-bottom:10px}
 .ah-foot-grid h3::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:3px;background:var(--ah-red)}
 .ah-foot-grid p{color:var(--ah-muted);margin-top:14px;line-height:1.65}
